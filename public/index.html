@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ViewPoint Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ViewPoint Manager</h1>
+            <p>Manage your favorite viewpoints and share comments with others</p>
+        </header>
+
+        <main>
+            <!-- ViewPoint Management Section -->
+            <section class="viewpoint-section">
+                <div class="section-header">
+                    <h2>ViewPoints</h2>
+                    <button id="add-viewpoint-btn" class="btn btn-primary">Add New ViewPoint</button>
+                </div>
+
+                <!-- Add/Edit ViewPoint Form -->
+                <div id="viewpoint-form" class="form-container" style="display: none;">
+                    <h3 id="form-title">Add New ViewPoint</h3>
+                    <form id="viewpoint-form-element">
+                        <div class="form-group">
+                            <label for="title">Title *</label>
+                            <input type="text" id="title" name="title" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="description">Description *</label>
+                            <textarea id="description" name="description" required rows="3"></textarea>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="type">Type</label>
+                                <select id="type" name="type">
+                                    <option value="">Select type</option>
+                                    <option value="scenic">Scenic</option>
+                                    <option value="urban">Urban</option>
+                                    <option value="nature">Nature</option>
+                                    <option value="recreation">Recreation</option>
+                                    <option value="historic">Historic</option>
+                                    <option value="adventure">Adventure</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="visibility">Visibility</label>
+                                <select id="visibility" name="visibility">
+                                    <option value="public">Public</option>
+                                    <option value="private">Private</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="latitude">Latitude</label>
+                                <input type="number" id="latitude" name="latitude" step="any" placeholder="e.g., 37.8199">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="longitude">Longitude</label>
+                                <input type="number" id="longitude" name="longitude" step="any" placeholder="e.g., -122.4783">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="content_link">Content Link</label>
+                                <input type="url" id="content_link" name="content_link" placeholder="https://example.com/image.jpg">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="content_type">Content Type</label>
+                                <select id="content_type" name="content_type">
+                                    <option value="">Select type</option>
+                                    <option value="image">Image</option>
+                                    <option value="video">Video</option>
+                                    <option value="text">Text</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">Save ViewPoint</button>
+                            <button type="button" id="cancel-form-btn" class="btn btn-secondary">Cancel</button>
+                        </div>
+                        
+                        <input type="hidden" id="viewpoint-id" name="id">
+                    </form>
+                </div>
+
+                <!-- ViewPoints List -->
+                <div id="viewpoints-list" class="viewpoints-grid">
+                    <!-- ViewPoints will be loaded here -->
+                </div>
+            </section>
+
+            <!-- Comments Modal -->
+            <div id="comments-modal" class="modal" style="display: none;">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 id="modal-title">Comments</h3>
+                        <span class="close">&times;</span>
+                    </div>
+                    
+                    <div class="modal-body">
+                        <!-- Add Comment Form -->
+                        <div class="comment-form">
+                            <h4>Add a Comment</h4>
+                            <form id="comment-form">
+                                <div class="form-group">
+                                    <label for="comment-user">User</label>
+                                    <select id="comment-user" name="user_id" required>
+                                        <option value="">Select user</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="comment-content">Comment</label>
+                                    <textarea id="comment-content" name="content" required rows="3" placeholder="Share your thoughts about this viewpoint..."></textarea>
+                                </div>
+                                
+                                <button type="submit" class="btn btn-primary">Add Comment</button>
+                                <input type="hidden" id="comment-viewpoint-id" name="viewpoint_id">
+                            </form>
+                        </div>
+                        
+                        <!-- Comments List -->
+                        <div id="comments-list" class="comments-container">
+                            <!-- Comments will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

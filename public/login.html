@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - ViewPoint Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <header class="login-header">
+                <h1>ViewPoint Manager</h1>
+                <p>Please select your username to continue</p>
+            </header>
+
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="username">Select User</label>
+                    <select id="username" name="username" required>
+                        <option value="">Choose your username</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Login</button>
+            </form>
+
+            <div class="available-users">
+                <h3>Available Users:</h3>
+                <div id="user-list" class="user-cards">
+                    <!-- Users will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class LoginManager {
+            constructor() {
+                this.init();
+            }
+
+            async init() {
+                await this.loadUsers();
+                this.setupEventListeners();
+            }
+
+            async loadUsers() {
+                try {
+                    const response = await fetch('/api/users');
+                    const users = await response.json();
+                    this.populateUserSelect(users);
+                    this.displayUserCards(users);
+                } catch (error) {
+                    console.error('Error loading users:', error);
+                    this.showError('Failed to load users');
+                }
+            }
+
+            populateUserSelect(users) {
+                const select = document.getElementById('username');
+                select.innerHTML = '<option value="">Choose your username</option>';
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.username;
+                    option.textContent = user.username;
+                    select.appendChild(option);
+                });
+            }
+
+            displayUserCards(users) {
+                const container = document.getElementById('user-list');
+                container.innerHTML = users.map(user => `
+                    <div class="user-card" onclick="loginManager.selectUser('${user.username}')">
+                        <h4>${user.username}</h4>
+                        <p>${user.email}</p>
+                    </div>
+                `).join('');
+            }
+
+            selectUser(username) {
+                document.getElementById('username').value = username;
+                document.getElementById('login-form').dispatchEvent(new Event('submit'));
+            }
+
+            setupEventListeners() {
+                document.getElementById('login-form').addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    await this.login();
+                });
+            }
+
+            async login() {
+                const form = document.getElementById('login-form');
+                const formData = new FormData(form);
+                const data = Object.fromEntries(formData.entries());
+
+                if (!data.username) {
+                    this.showError('Please select a username');
+                    return;
+                }
+
+                try {
+                    const response = await fetch('/api/login', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        credentials: 'include',
+                        body: JSON.stringify(data)
+                    });
+
+                    const result = await response.json();
+
+                    if (response.ok && result.success) {
+                        this.showSuccess(`Welcome, ${result.user.username}!`);
+                        setTimeout(() => {
+                            window.location.href = '/dashboard';
+                        }, 1000);
+                    } else {
+                        this.showError(result.error || 'Login failed');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    this.showError('Login failed');
+                }
+            }
+
+            showSuccess(message) {
+                this.showNotification(message, 'success');
+            }
+
+            showError(message) {
+                this.showNotification(message, 'error');
+            }
+
+            showNotification(message, type) {
+                const existing = document.querySelector('.notification');
+                if (existing) existing.remove();
+
+                const notification = document.createElement('div');
+                notification.className = `notification ${type}`;
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => notification.remove(), 5000);
+            }
+        }
+
+        const loginManager = new LoginManager();
+    </script>
+</body>
+</html>

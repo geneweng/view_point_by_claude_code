@@ -66,6 +66,15 @@ app.get('/dashboard', (req, res) => {
     }
 });
 
+// Serve map page
+app.get('/map', (req, res) => {
+    if (req.session.userId) {
+        res.sendFile(path.join(__dirname, 'public', 'map.html'));
+    } else {
+        res.redirect('/login');
+    }
+});
+
 // Authentication middleware
 const requireAuth = (req, res, next) => {
     if (req.session.userId) {

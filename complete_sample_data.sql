@@ -11,14 +11,14 @@ INSERT INTO User (username, email) VALUES
 
 -- Insert sample viewpoints
 INSERT INTO ViewPoint (title, description, type, latitude, longitude, content_link, content_type, visibility) VALUES
-('Golden Gate Bridge View', 'Amazing sunset view of the Golden Gate Bridge', 'scenic', 37.8199, -122.4783, 'https://example.com/golden-gate.jpg', 'image', 'public'),
-('Central Park Picnic Spot', 'Perfect spot for family picnics in Central Park', 'recreation', 40.7829, -73.9654, 'https://example.com/central-park.jpg', 'image', 'public'),
-('Times Square Night Scene', 'Bustling nightlife and bright lights', 'urban', 40.7580, -73.9855, 'https://example.com/times-square-video.mp4', 'video', 'public'),
-('Yosemite Valley Overlook', 'Breathtaking view of Yosemite Valley', 'nature', 37.7459, -119.5936, 'https://example.com/yosemite.jpg', 'image', 'public'),
-('Secret Beach Cove', 'Hidden gem along the California coast', 'scenic', 36.5621, -121.9254, 'https://example.com/secret-beach.jpg', 'image', 'private'),
-('Mountain Trail Summit', 'Rewarding hiking trail with panoramic views', 'adventure', 39.7391, -105.4177, 'https://example.com/mountain-trail.jpg', 'image', 'public'),
-('Historic Downtown District', 'Charming cobblestone streets and architecture', 'historic', 39.2904, -76.6122, 'https://example.com/historic-district.jpg', 'image', 'public'),
-('Rooftop Garden Oasis', 'Urban garden with city skyline backdrop', 'urban', 40.7505, -73.9934, 'https://example.com/rooftop-garden.jpg', 'image', 'public');
+('Golden Gate Bridge View', 'Amazing sunset view of the Golden Gate Bridge', 'scenic', 37.8199, -122.4783, 'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=800&q=80', 'image', 'public'),
+('Central Park Picnic Spot', 'Perfect spot for family picnics in Central Park', 'recreation', 40.7829, -73.9654, 'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=800&q=80', 'image', 'public'),
+('Times Square Night Scene', 'Bustling nightlife and bright lights', 'urban', 40.7580, -73.9855, 'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?w=800&q=80', 'image', 'public'),
+('Yosemite Valley Overlook', 'Breathtaking view of Yosemite Valley', 'nature', 37.7459, -119.5936, 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=800&q=80', 'image', 'public'),
+('Secret Beach Cove', 'Hidden gem along the California coast', 'scenic', 36.5621, -121.9254, 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80', 'image', 'private'),
+('Mountain Trail Summit', 'Rewarding hiking trail with panoramic views', 'adventure', 39.7391, -105.4177, 'https://images.unsplash.com/photo-1464822759646-4da042075dd4?w=800&q=80', 'image', 'public'),
+('Historic Downtown District', 'Charming cobblestone streets and architecture', 'historic', 39.2904, -76.6122, 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&q=80', 'image', 'public'),
+('Rooftop Garden Oasis', 'Urban garden with city skyline backdrop', 'urban', 40.7505, -73.9934, 'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800&q=80', 'image', 'public');
 
 -- Create relationships between users and viewpoints
 INSERT INTO User_ViewPoint (user_id, viewpoint_id) VALUES

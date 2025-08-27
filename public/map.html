@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map View - ViewPoint Manager</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" 
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" 
+          crossorigin=""/>
+    <style>
+        /* Map-specific styles */
+        #map {
+            height: calc(100vh - 140px);
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+        
+        .map-container {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .map-controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .map-control-btn {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .map-control-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .map-control-btn.active {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .map-legend {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 15px;
+            min-width: 200px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .legend-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .legend-text {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        /* Custom popup styles */
+        .custom-popup {
+            max-width: 300px;
+        }
+        
+        .popup-header {
+            margin-bottom: 10px;
+        }
+        
+        .popup-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .popup-type {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .popup-description {
+            color: #666;
+            margin: 10px 0;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .popup-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        
+        .popup-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .popup-btn {
+            flex: 1;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .popup-btn.primary {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+            color: white;
+        }
+        
+        .popup-btn.secondary {
+            background: #f8f9fa;
+            color: #666;
+            border: 1px solid #e9ecef;
+        }
+        
+        .popup-btn:hover {
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header class="dashboard-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <h1>ViewPoint Map</h1>
+                    <p id="user-welcome">Explore ViewPoints on the map</p>
+                </div>
+                <div class="header-right">
+                    <button onclick="window.location.href='/dashboard'" class="btn btn-secondary">📋 List View</button>
+                    <span id="current-user" class="current-user"></span>
+                    <button id="logout-btn" class="btn btn-secondary">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <main>
+            <section class="viewpoint-section">
+                <div class="section-header">
+                    <h2>Interactive Map</h2>
+                    <div class="map-stats">
+                        <span id="viewpoint-count">0 ViewPoints</span>
+                    </div>
+                </div>
+
+                <div class="map-container">
+                    <!-- Map Controls -->
+                    <div class="map-controls">
+                        <button id="fit-bounds-btn" class="map-control-btn" title="Fit all ViewPoints">
+                            🎯 Fit All
+                        </button>
+                        <button id="toggle-clusters-btn" class="map-control-btn" title="Toggle marker clustering">
+                            📍 Clusters
+                        </button>
+                        <button id="satellite-view-btn" class="map-control-btn" title="Toggle satellite view">
+                            🛰️ Satellite
+                        </button>
+                    </div>
+
+                    <!-- Interactive Map -->
+                    <div id="map"></div>
+
+                    <!-- Map Legend -->
+                    <div class="map-legend">
+                        <h4 style="margin: 0 0 12px 0; color: #2c3e50; font-size: 14px;">ViewPoint Types</h4>
+                        <div class="legend-item">
+                            <div class="legend-icon" style="background: #27ae60;">🏞️</div>
+                            <span class="legend-text">Scenic</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-icon" style="background: #3498db;">🏙️</div>
+                            <span class="legend-text">Urban</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-icon" style="background: #2ecc71;">🌲</div>
+                            <span class="legend-text">Nature</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-icon" style="background: #f39c12;">⚡</div>
+                            <span class="legend-text">Adventure</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-icon" style="background: #9b59b6;">🏛️</div>
+                            <span class="legend-text">Historic</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-icon" style="background: #e74c3c;">🎯</div>
+                            <span class="legend-text">Recreation</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Image Modal (reused from dashboard) -->
+    <div id="image-modal" class="modal" style="display: none;">
+        <div class="modal-content image-modal-content">
+            <div class="modal-header">
+                <h3 id="image-modal-title">Image Preview</h3>
+                <span class="close" onclick="mapManager.closeImageModal()">&times;</span>
+            </div>
+            
+            <div class="modal-body image-modal-body">
+                <img id="modal-image" src="" alt="" class="modal-image">
+                <div class="image-actions">
+                    <a id="image-external-link" href="" target="_blank" class="btn btn-primary">
+                        🔗 Open in New Tab
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet JavaScript -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+            crossorigin=""></script>
+    <!-- Marker Clustering Plugin -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css" />
+    
+    <script src="map.js"></script>
+</body>
+</html>

@@ -73,6 +73,18 @@ class DashboardManager {
                 this.closeCommentsModal();
             }
         });
+
+        // Keyboard support for modals
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (document.getElementById('image-modal').style.display === 'block') {
+                    this.closeImageModal();
+                }
+                if (document.getElementById('comments-modal').style.display === 'block') {
+                    this.closeCommentsModal();
+                }
+            }
+        });
     }
 
     async logout() {
@@ -164,12 +176,27 @@ class DashboardManager {
                             ` : ''}
                             
                             ${vp.content_link ? `
-                                <div class="detail-item">
+                                <div class="detail-item content-detail">
                                     <span class="detail-label">Content:</span>
-                                    <a href="${vp.content_link}" target="_blank" class="content-link">
-                                        ${vp.content_type === 'image' ? '🖼️' : vp.content_type === 'video' ? '🎥' : '🔗'} 
-                                        View ${vp.content_type || 'content'}
-                                    </a>
+                                    <div class="content-preview">
+                                        ${vp.content_type === 'image' ? `
+                                            <div class="image-preview-container">
+                                                <img src="${vp.content_link}" 
+                                                     alt="${this.escapeHtml(vp.title)}" 
+                                                     class="content-thumbnail"
+                                                     onclick="dashboardManager.showImageModal('${vp.content_link}', '${this.escapeHtml(vp.title)}')"
+                                                     onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';">
+                                                <a href="${vp.content_link}" target="_blank" class="content-link fallback-link" style="display: none;">
+                                                    🖼️ View Image
+                                                </a>
+                                            </div>
+                                        ` : `
+                                            <a href="${vp.content_link}" target="_blank" class="content-link">
+                                                ${vp.content_type === 'video' ? '🎥' : '🔗'} 
+                                                View ${vp.content_type || 'content'}
+                                            </a>
+                                        `}
+                                    </div>
                                 </div>
                             ` : ''}
                         </div>
@@ -412,6 +439,33 @@ class DashboardManager {
         document.getElementById('comments-modal').style.display = 'none';
         document.getElementById('comment-form').reset();
         this.currentViewPointId = null;
+    }
+
+    showImageModal(imageUrl, title) {
+        const modal = document.getElementById('image-modal');
+        const modalImage = document.getElementById('modal-image');
+        const modalTitle = document.getElementById('image-modal-title');
+        const externalLink = document.getElementById('image-external-link');
+        
+        modalTitle.textContent = `${title} - Image Preview`;
+        modalImage.src = imageUrl;
+        modalImage.alt = title;
+        externalLink.href = imageUrl;
+        
+        modal.style.display = 'block';
+        
+        // Add click outside to close functionality
+        modal.onclick = (e) => {
+            if (e.target === modal) {
+                this.closeImageModal();
+            }
+        };
+    }
+
+    closeImageModal() {
+        const modal = document.getElementById('image-modal');
+        modal.style.display = 'none';
+        modal.onclick = null;
     }
 
     escapeHtml(text) {

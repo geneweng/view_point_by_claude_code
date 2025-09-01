@@ -62,8 +62,8 @@ class DashboardManager {
             this.addComment();
         });
 
-        // Modal close button
-        document.querySelector('.close').addEventListener('click', () => {
+        // Modal close button for comments modal
+        document.querySelector('#comments-modal .close').addEventListener('click', () => {
             this.closeCommentsModal();
         });
 
